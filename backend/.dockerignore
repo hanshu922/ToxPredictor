@@ -1,0 +1,6 @@
+python-worker
+tests
+*.md
+.git
+.env
+.env.*

@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply scroll-smooth antialiased;
+  }
+  body {
+    @apply min-h-screen bg-[#07080d] font-sans text-zinc-200;
+  }
+}
+
+@layer components {
+  /* Primary action — layered, not a flat gradient utility */
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl px-8 py-3.5 text-sm font-semibold text-white;
+    background: linear-gradient(180deg, #7c3aed 0%, #5b21b6 45%, #4c1d95 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 1px 2px rgba(0, 0, 0, 0.35),
+      0 12px 32px -8px rgba(91, 33, 182, 0.55);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.25s ease,
+      filter 0.2s ease;
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 16px 40px -10px rgba(124, 58, 237, 0.55);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(0);
+    filter: brightness(0.98);
+  }
+  .btn-primary:disabled {
+    @apply cursor-not-allowed opacity-80;
+  }
+  .btn-primary-shine {
+    @apply pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 transition duration-700;
+  }
+  .group.btn-primary:hover:not(:disabled) .btn-primary-shine {
+    @apply translate-x-full opacity-100;
+  }
+
+  .field-input {
+    @apply mt-1.5 w-full rounded-xl border border-white/[0.1] bg-[#0a0c12] px-4 py-3 text-sm text-zinc-100 shadow-[inset_0_2px_6px_rgba(0,0,0,0.35)] outline-none transition;
+    @apply focus:border-violet-500/40 focus:ring-2 focus:ring-violet-500/15;
+  }
+
+  .nav-pill {
+    @apply rounded-lg border border-transparent px-3 py-2 text-xs font-medium text-zinc-500 transition;
+    @apply hover:border-white/[0.08] hover:bg-white/[0.04] hover:text-zinc-200;
+  }
+}

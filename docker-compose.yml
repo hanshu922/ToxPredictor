@@ -1,0 +1,87 @@
+# Full stack: Postgres + Redis + Go API + Python worker + Vite dev server
+# Run from repo root: docker compose up --build
+# App: http://localhost:5173  ·  API (direct): http://localhost:8080
+
+name: toxhckfdr
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppassword
+      POSTGRES_DB: hackathon
+    # Host 5433 avoids clashing with a local Postgres on 5432
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appuser -d hackathon"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      # libpq form — works with GORM (Go) and psycopg2 (Python)
+      DATABASE_URL: "host=postgres port=5432 dbname=hackathon user=appuser password=apppassword sslmode=disable"
+      REDIS_ADDR: redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  python-worker:
+    build:
+      context: ./backend/python-worker
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: "host=postgres port=5432 dbname=hackathon user=appuser password=apppassword sslmode=disable"
+      UPSTASH_REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    ports:
+      - "5173:5173"
+    environment:
+      # Vite dev server proxies /api to the Go container
+      VITE_DEV_PROXY_TARGET: http://app:8080
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
+    depends_on:
+      app:
+        condition: service_started
+
+volumes:
+  pgdata:
+  redisdata:
+  frontend_node_modules:
